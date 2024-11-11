@@ -1,29 +1,46 @@
-const User = require("../models/userSchema.js");
+const { default: mongoose } = require("mongoose");
+const User = require("../models/adminSchema.js");
 
 const createUser = async (req, res) => {
   try {
-    const { user, role } = req.body;
+    const { name, email, password, role } = req.body;
 
-    if (!user || typeof user !== "string" || user.trim() === "") {
+    console.log(name);
+
+    if (!name || typeof name !== "string" || name.trim() === "") {
       return res
         .status(400)
-        .json({ error: "User is required and cannot be empty or null" });
+        .json({ error: "Name is required and cannot be empty or null" });
+    }
+    if (!email || typeof email !== "string" || email.trim() === "") {
+      return res
+        .status(400)
+        .json({ error: "Email is required and cannot be empty or null" });
+    }
+    if (!password || typeof password !== "string" || password.trim() === "") {
+      return res
+        .status(400)
+        .json({ error: "Password is required and cannot be empty or null" });
+    }
+    if (!role || !mongoose.Types.ObjectId.isValid(role)) {
+      return res.status(400).json({ error: "Valid role ID is required" });
     }
 
-    const existingUser = await User.findOne({ user });
-    console.log(existingUser);
-
+    const existingUser = await User.findOne({ email });
     if (existingUser) {
-      return res.status(400).json({ error: "User already exists" });
+      return res
+        .status(400)
+        .json({ error: "User with this email already exists" });
     }
 
     const newUser = new User({
-      user,
+      name,
+      email,
+      password,
       role,
     });
 
     const result = await newUser.save();
-
     return res.send(result);
   } catch (err) {
     console.error(err);
@@ -33,21 +50,20 @@ const createUser = async (req, res) => {
 
 const getAllUsers = async (req, res) => {
   try {
-    let users = await User.find().populate("role");
+    const users = await User.find().populate("role");
     if (users.length > 0) {
       return res.send(users);
     } else {
-      return res.send({ message: "No Users found" });
+      return res.status(404).json({ message: "No users found" });
     }
   } catch (err) {
-    res.status(500).json(err);
+    res.status(500).json({ error: "Internal server error" });
   }
 };
 
 const deleteUser = async (req, res) => {
   try {
     const id = req.params.id;
-
     const user = await User.findById(id);
 
     if (!user) {
@@ -55,7 +71,6 @@ const deleteUser = async (req, res) => {
     }
 
     await User.findByIdAndDelete(id);
-
     return res.send({ message: "User deleted successfully" });
   } catch (err) {
     console.error(err);

@@ -12,8 +12,9 @@ export const AllUsers = ({ program, setShowPopup, setMessage }) => {
     program?.length > 0 &&
     program?.map((val) => {
       return {
-        user: val?.user,
+        user: val?.name,
         role: val?.role?.role,
+        email: val?.email,
         id: val?._id,
       };
     });

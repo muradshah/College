@@ -4,15 +4,23 @@ import React, { useEffect, useState } from "react";
 
 export const AddUser = ({ setMessage, setShowPopup }) => {
   const [data, setData] = useState({
-    user: "",
+    name: "",
+    email: "",
+    password: "",
     role: "",
   });
   const [viewRoles, setViewRoles] = useState([]);
   const [loading, setLoading] = useState(false);
+
   const Add = async () => {
-    console.log(data, "User");
-    if (!data.user) {
-      setMessage("User is required");
+    if (!data.name) {
+      setMessage("Name is required");
+      return;
+    } else if (!data.email) {
+      setMessage("Email is required");
+      return;
+    } else if (!data.password) {
+      setMessage("Password is required");
       return;
     } else if (!data.role) {
       setMessage("Role is required");
@@ -23,96 +31,118 @@ export const AddUser = ({ setMessage, setShowPopup }) => {
     try {
       const result = await axios.post(
         `${process.env.REACT_APP_BASE_URL}/userCreate`,
-        { user: data.user, role: data.role },
-        {
-          headers: { "Content-Type": "application/json" },
-        }
+        data,
+        { headers: { "Content-Type": "application/json" } }
       );
       if (result.data) {
         setLoading(false);
         setShowPopup(true);
         setMessage("Done Successfully");
         sessionStorage.setItem("loader", !sessionStorage.getItem("loader"));
-        setData({ role: "" });
+        setData({ name: "", email: "", password: "", role: "" });
       }
     } catch (error) {
       setLoading(false);
       setShowPopup(true);
-      setMessage(error?.response?.data?.error);
+      setMessage(error?.response?.data?.error || "An error occurred");
     }
   };
+
   const ViewRoles = async () => {
     try {
       const result = await axios.get(
         `${process.env.REACT_APP_BASE_URL}/allRoles`,
-        {
-          headers: { "Content-Type": "application/json" },
-        }
+        { headers: { "Content-Type": "application/json" } }
       );
       if (result.data) {
+        setViewRoles(result.data);
         setData((prev) => ({
           ...prev,
-          role: result.data[0]?._id,
+          role: result.data[0]?._id || "",
         }));
-        setViewRoles(result.data);
       }
     } catch (error) {
       console.log(error);
     }
   };
+
   useEffect(() => {
     ViewRoles();
   }, []);
 
   return (
     <div>
-      {" "}
       <Box display="flex" flexDirection="column" gap={2} p={2}>
-        <h2>User</h2>
-        <Box display={"flex"} width={"50%"} alignItems="center" gap={2}>
+        <h2>Add User</h2>
+
+        {/* Name Input */}
+        <Box width="50%">
+          <label>Name *</label>
           <input
             className="registerInput"
             type="text"
-            placeholder="Enter User Name"
-            value={data.user}
-            onChange={(e) => {
-              setData((prev) => ({
-                ...prev,
-                user: e.target.value,
-              }));
-            }}
+            placeholder="Enter Name"
+            value={data.name}
+            onChange={(e) =>
+              setData((prev) => ({ ...prev, name: e.target.value }))
+            }
             required
           />
         </Box>
-        <Box width={"50%"} sx={{ margin: "auto 0" }}>
+
+        {/* Email Input */}
+        <Box width="50%">
+          <label>Email *</label>
+          <input
+            className="registerInput"
+            type="email"
+            placeholder="Enter Email"
+            value={data.email}
+            onChange={(e) =>
+              setData((prev) => ({ ...prev, email: e.target.value }))
+            }
+            required
+          />
+        </Box>
+
+        <Box width="50%">
+          <label>Password *</label>
+          <input
+            className="registerInput"
+            type="password"
+            placeholder="Enter Password"
+            value={data.password}
+            onChange={(e) =>
+              setData((prev) => ({ ...prev, password: e.target.value }))
+            }
+            required
+          />
+        </Box>
+
+        <Box width="50%">
           <label>Role *</label>
           <select
             className="registerInput"
             value={data.role}
-            onChange={(event) => {
-              setData((prev) => ({
-                ...prev,
-                role: event.target.value,
-              }));
-            }}
+            onChange={(event) =>
+              setData((prev) => ({ ...prev, role: event.target.value }))
+            }
             required
           >
             <option disabled>Select Role</option>
-            {viewRoles.length > 0 &&
-              viewRoles?.map((val) => (
-                <option value={val._id}>{val.role}</option>
-              ))}
+            {viewRoles.map((val) => (
+              <option key={val._id} value={val._id}>
+                {val.role}
+              </option>
+            ))}
           </select>
         </Box>
+
+        {/* Add Button */}
         <Button
           variant="contained"
-          onClick={() => Add()}
-          sx={{
-            mt: 2,
-            width: "20%",
-            justifyContent: "center",
-            display: "flex",
-          }}
+          onClick={Add}
+          sx={{ mt: 2, width: "20%", justifyContent: "center" }}
         >
           {loading ? "Loading..." : "Add"}
         </Button>

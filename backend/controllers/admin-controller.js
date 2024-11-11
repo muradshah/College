@@ -83,19 +83,21 @@ const adminRegister = async (req, res) => {
 
 const adminLogIn = async (req, res) => {
   if (req.body.email && req.body.password) {
-    let admin = await Admin.findOne({ email: req.body.email });
+    console.log(req.body.email, req.body.password);
+
+    let admin = await Admin.findOne({ email: req.body.email }).populate("role");
     if (admin) {
       if (req.body.password === admin.password) {
         admin.password = undefined;
-        res.send(admin);
+        return res.send(admin);
       } else {
-        res.send({ message: "Invalid password" });
+        return res.send({ message: "Invalid password" });
       }
     } else {
-      res.send({ message: "User not found" });
+      return res.send({ message: "User not found" });
     }
   } else {
-    res.send({ message: "Email and password are required" });
+    return res.send({ message: "Email and password are required" });
   }
 };
 

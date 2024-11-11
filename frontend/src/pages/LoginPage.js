@@ -23,7 +23,6 @@ import { LightPurpleButton } from "../components/buttonStyles";
 import styled from "styled-components";
 import { loginUser } from "../redux/userRelated/userHandle";
 import Popup from "../components/Popup";
-import axios from "axios";
 
 const defaultTheme = createTheme();
 
@@ -48,10 +47,10 @@ const LoginPage = ({ role }) => {
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    axios
-      .post("https://college-management-g74u.vercel.app/AdminLogin", { name: "" })
-      .then((response) => console.log(response))
-      .catch((error) => console.error(error));
+    // axios
+    //   .post(`${process.env.REACT_APP_BASE_URL}/AdminLogin`, { name: "" })
+    //   .then((response) => console.log(response))
+    //   .catch((error) => console.error(error));
 
     if (role === "Student") {
       const rollNum = event.target.rollNumber.value;
@@ -78,6 +77,7 @@ const LoginPage = ({ role }) => {
       }
 
       const fields = { email, password };
+      console.log(email, password, role);
       setLoader(true);
       dispatch(loginUser(fields, role));
     }

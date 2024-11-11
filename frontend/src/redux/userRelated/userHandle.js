@@ -16,7 +16,7 @@ import { getFailedTwo, getSuccess } from "../sclassRelated/sclassSlice";
 
 export const loginUser = (fields, role) => async (dispatch) => {
   dispatch(authRequest());
-
+  console.log(fields, "fields");
   try {
     const result = await axios.post(
       `${process.env.REACT_APP_BASE_URL}/${role}Login`,
@@ -25,7 +25,6 @@ export const loginUser = (fields, role) => async (dispatch) => {
         headers: { "Content-Type": "application/json" },
       }
     );
-    console.log(result, "result");
     if (result.data.role) {
       dispatch(authSuccess(result.data));
     } else {
