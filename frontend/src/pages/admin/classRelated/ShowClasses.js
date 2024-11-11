@@ -98,7 +98,6 @@ const ShowClasses = () => {
               {Array.isArray(sclassesList) && sclassesList.length > 0 && (
                 <Grid container spacing={3}>
                   {sclassesList.map((sclass) => {
-                    // Extract class-specific student data
                     const classStudents = sclassStudents.find(
                       (s) => s._id.toString() === sclass._id.toString()
                     ) || {

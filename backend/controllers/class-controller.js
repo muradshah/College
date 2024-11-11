@@ -31,16 +31,13 @@ const sclassCreate = async (req, res) => {
 
 const sclassList = async (req, res) => {
   try {
-    // Fetch all sclasses
     let sclasses = await Sclass.find();
     const totalClasses = sclasses.length;
 
-    // If no sclasses found, return an appropriate message
     if (totalClasses === 0) {
       return res.send({ message: "No sclasses found" });
     }
 
-    // Aggregate student data by class
     const classData = await Student.aggregate([
       { $match: { sclassName: { $in: sclasses.map((sclass) => sclass._id) } } },
       {
@@ -57,13 +54,13 @@ const sclassList = async (req, res) => {
       },
     ]);
 
-    // Calculate total students across all classes
     const totalStudentsAcrossClasses = classData.reduce(
       (sum, item) => sum + item.totalStudents,
       0
     );
 
-    // Add student data to each sclass
+    console.log(classData, "sclasses");
+
     const detailedClassData = sclasses.map((sclass) => {
       const data = classData.find(
         (item) => item._id.toString() === sclass._id.toString()
@@ -72,8 +69,8 @@ const sclassList = async (req, res) => {
         totalFemale: 0,
         totalMale: 0,
       };
+      console.log(data.totalMale);
 
-      // Avoid division by zero
       const averageFemale =
         totalStudentsAcrossClasses > 0
           ? (data.totalFemale / totalStudentsAcrossClasses) * 100
@@ -91,7 +88,6 @@ const sclassList = async (req, res) => {
       };
     });
 
-    // Send the response
     res.send(detailedClassData);
   } catch (err) {
     res.status(500).json(err);
